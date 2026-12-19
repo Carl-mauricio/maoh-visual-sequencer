@@ -1,7 +1,9 @@
 export const WIDTH = 1080,
-  HEIGHT = 1350,
   FPS = 30
+export const heights = { '1:1': 1080, '4:5': 1350, '9:16': 1920 }
+export type Format = keyof typeof heights
 export const defaults = {
+  format: '4:5' as Format,
   rpm: 10,
   loop: true,
   clockwise: true,
@@ -29,11 +31,12 @@ export function angle(seconds: number, rpm: number, clockwise: boolean) {
 }
 
 export function layout(w: number, h: number, s: Composition) {
-  const scale = (WIDTH * s.size) / (100 * Math.max(w, h))
+  const canvasHeight = heights[s.format]
+  const scale = (Math.min(WIDTH, canvasHeight) * s.size) / (100 * Math.max(w, h))
   const width = w * scale,
     height = h * scale
   const left = (WIDTH * s.x) / 100 - width / 2
-  const top = (HEIGHT * s.y) / 100 - height / 2
+  const top = (canvasHeight * s.y) / 100 - height / 2
   return {
     width,
     height,
@@ -52,10 +55,11 @@ export function draw(
   seconds: number,
 ) {
   const box = layout(art.naturalWidth, art.naturalHeight, settings)
+  const height = heights[settings.format]
   ctx.save()
-  ctx.scale(ctx.canvas.width / WIDTH, ctx.canvas.height / HEIGHT)
+  ctx.scale(ctx.canvas.width / WIDTH, ctx.canvas.height / height)
   ctx.fillStyle = '#000'
-  ctx.fillRect(0, 0, WIDTH, HEIGHT)
+  ctx.fillRect(0, 0, WIDTH, height)
   ctx.translate(box.cx, box.cy)
   ctx.rotate(angle(seconds, rpm, settings.clockwise))
   ctx.imageSmoothingEnabled = true

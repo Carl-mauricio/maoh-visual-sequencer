@@ -11,7 +11,7 @@ import {
 import {
   draw,
   FPS,
-  HEIGHT,
+  heights,
   WIDTH,
   selectionError,
   timing,
@@ -85,7 +85,7 @@ export async function render(
   signal.throwIfAborted()
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH
-  canvas.height = HEIGHT
+  canvas.height = heights[settings.format]
   const ctx = canvas.getContext('2d', { alpha: false })
   if (!ctx) throw Error('Unable to allocate the export canvas. Close other tabs and retry.')
   const target = new BufferTarget()

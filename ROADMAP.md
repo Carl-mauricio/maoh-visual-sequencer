@@ -14,13 +14,23 @@ The complete requirements are in [PROJECT_SPEC.md](PROJECT_SPEC.md). The target 
 
 **Evidence** — Automated Chromium imports, playback, decoded video and audio tests passed. See [verification](VERIFICATION.md) for results, limits and manual checks. Production files are built locally. No external deployment or merge.
 
-**Open items** — Physical iPhone and macOS Safari results are unknown. This Cloud instance initially provided only SSH. Enabling a private HTTPS preview requires an environment change by the owner, or use the Mac procedure in README.md. Approval for Phase 2 is pending.
+**Field test** — The owner deployed Phase 1 to Cloudflare Pages and confirmed import, rotation, pivot correction and MP4 export on MacBook and iPhone 16 Pro Max. Testing revealed the playback and playhead issues below.
+
+## 1.1 · Playback, seeking and Instagram formats — implemented, awaiting device retest
+
+- Keep the audio source alive during visual edits. Recover from audio interruptions and preserve the excerpt position across valid duration edits where possible.
+- Tap, drag or use the keyboard to seek within the excerpt. Resume on release if previously playing, except at the endpoint.
+- Select 1:1, 4:5 (default) or 9:16 for the live preview, capability check and exact 1080-wide MP4 export.
+
+**Evidence** — Unit tests, production build, Chromium mouse and emulated touch checks, and independent decoding of all three formats passed. See [Phase 1.1 verification](VERIFICATION.md#phase-11-verification).
+
+**Open items** — Confirm repeated speed changes, seeking, audio recovery and exports on the physical iPhone. The exact iOS trigger remains unconfirmed. Encoding depends on device support and memory. The existing Pages branch is `codex/phase-1-functional-core`. Phase 2 needs separate approval.
 
 ## 2 · Timeline and BPM editor — deferred
 
 **Dependency** — Approved Phase 1, verified shared timebase and exporter.
 
-Add a source waveform with draggable selection and playhead, zoom, touch tools, manual BPM, downbeat, bar durations, beat/bar snapping and continuous excerpt playback. The Phase 1 level display is read-only.
+Extend excerpt seeking to a full source waveform with draggable selection, zoom, touch tools, manual BPM, downbeat, bar durations, beat/bar snapping and continuous excerpt playback.
 
 **Acceptance** — Scrub and trim precisely in seconds or musical bars. Preserve tempo, calculate loop speed from frame-quantized duration and repeat the Phase 1 export checks.
 
@@ -28,7 +38,7 @@ Add a source waveform with draggable selection and playhead, zoom, touch tools, 
 
 **Dependency** — Approved Phase 2 and stable shared canvas rendering.
 
-Support square, portrait, vertical and landscape output, background colors, crop and zoom, global placement and scaling. Basic text is optional if time allows.
+Extend the three Instagram formats to landscape output, background colors, crop and zoom, global placement and scaling. Basic text is optional if time allows.
 
 **Acceptance** — Compare preview and export across all formats. Keep correct proportions, pivot, colors and texture. Guides stay out of video.
 

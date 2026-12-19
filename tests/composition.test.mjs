@@ -48,3 +48,13 @@ test('source bounds and milliseconds', () => {
   assert.ok(selectionError({ start: -1, duration: 1 }, 2))
   assert.ok(selectionError({ start: 0, duration: 0 }, 2))
 })
+
+test('formats preserve image proportions, scale, placement and off-center pivot', () => {
+  for (const [format, height] of [['1:1', 1080], ['4:5', 1350], ['9:16', 1920]]) {
+    const box = layout(1200, 600, { ...defaults, format, y: 40, pivotX: 25, pivotY: 75 })
+    assert.ok(Math.abs(box.width - 972) < 1e-9)
+    assert.ok(Math.abs(box.height - 486) < 1e-9)
+    assert.ok(Math.abs(box.cx - 297) < 1e-9)
+    assert.ok(Math.abs(box.cy - (height * 0.4 + 121.5)) < 1e-9)
+  }
+})

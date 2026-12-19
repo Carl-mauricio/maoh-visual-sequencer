@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type PointerEvent } from 'react'
 import { Scissors } from 'lucide-react'
-import { clock, type Selection } from './composition.ts'
+import { clamp, clock, type Selection } from './composition.ts'
 import { NumberField } from './Controls.tsx'
 
-// Read-only level overview of the excerpt. Recompute only on selection changes.
+// Level overview of the excerpt. Recompute only on selection changes.
 function Levels({ buffer, start, duration }: Selection & { buffer: AudioBuffer }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -43,11 +43,34 @@ type Props = {
   buffer: AudioBuffer
   cut: Selection
   time: number
+  playing: boolean
+  seek: (time: number, resume?: boolean) => void
   error: string
   update: (selection: Selection) => void
 }
-export function Trim({ buffer, cut, time, error, update }: Props) {
+export function Trim({ buffer, cut, time, playing, seek, error, update }: Props) {
   const { start, duration } = cut
+  const drag = useRef<{ id: number; resume: boolean; position: number } | null>(null)
+
+  function scrub(event: PointerEvent<HTMLDivElement>) {
+    const el = event.currentTarget
+    if (event.type === 'pointerdown') {
+      if (drag.current || !event.isPrimary || event.button !== 0) return
+      el.setPointerCapture(event.pointerId)
+      drag.current = { id: event.pointerId, resume: playing, position: time }
+    }
+    const gesture = drag.current
+    if (gesture?.id !== event.pointerId) return
+    if (event.type !== 'pointercancel' && event.type !== 'lostpointercapture') {
+      const rect = el.getBoundingClientRect()
+      gesture.position = duration * clamp((event.clientX - rect.left) / rect.width, 0, 1)
+    }
+    // Hold the clock during a drag. Start only one new source on release.
+    const done = event.type !== 'pointerdown' && event.type !== 'pointermove'
+    if (done) drag.current = null
+    seek(gesture.position, done && gesture.resume)
+  }
+
   return (
     <section className="trim">
       <div className="trim-head">
@@ -98,7 +121,32 @@ export function Trim({ buffer, cut, time, error, update }: Props) {
               </span>
             ))}
           </div>
-          <div className="levels">
+          <div
+            className="levels"
+            role="slider"
+            aria-label="Excerpt playhead"
+            aria-valuemin={0}
+            aria-valuemax={duration}
+            aria-valuenow={+time.toFixed(3)}
+            aria-valuetext={clock(time) + ' of ' + clock(duration)}
+            tabIndex={0}
+            onPointerDown={scrub}
+            onPointerMove={scrub}
+            onPointerUp={scrub}
+            onPointerCancel={scrub}
+            onLostPointerCapture={scrub}
+            onKeyDown={(e) => {
+              const step = e.shiftKey ? 1 : 0.1
+              const targets: Record<string, number> = {
+                Home: 0, End: duration, ArrowLeft: time - step, ArrowRight: time + step,
+                ArrowDown: time - step, ArrowUp: time + step,
+              }
+              if (Object.hasOwn(targets, e.key)) {
+                e.preventDefault()
+                seek(targets[e.key])
+              }
+            }}
+          >
             <Levels buffer={buffer} {...cut} />
             <div className="cursor" style={{ left: (time / duration) * 100 + '%' }} />
           </div>

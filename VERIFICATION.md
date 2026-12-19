@@ -1,4 +1,35 @@
-# Phase 1 verification
+# Phase 1.1 verification
+
+The owner verified the original Phase 1 on MacBook and iPhone 16 Pro Max, including MP4 export. Phase 1.1 device testing is pending.
+
+### Reproduction and changes
+
+The old waveform drew a cursor without input handlers. The selected excerpt now accepts pointer and keyboard input. Scrubbing holds audio while the pointer moves, redraws at the indicated time, then resumes from the new offset if playback was active. The right edge stops at the excerpt end.
+
+RPM alone did not stop playback in Chromium. Suspending Web Audio after a speed edit on the original build froze the clock with Pause still visible. The next tap only cleared the stale state. The original code announced playback before the clock advanced and ignored subsequent context interruptions. Pivot mode and trim changes also explicitly reset playback. The revised player tracks the actual audio clock, requests resume in the gesture, discards stale callbacks, handles closed contexts and allows a retry after a stalled clock. Visual edits keep the source. A valid trim change reschedules within the new bounds. This explains a reproducible failure mode, but the exact iOS trigger still needs a device retest.
+
+### Automated results
+
+Node 24, Linux Chromium 156, Playwright, FFprobe and FFmpeg, with generated media only.
+
+- All 13 unit tests passed. TypeScript and the production build passed with the existing optional AAC chunk size warning.
+- The production browser suite passed. It checked the same live source through visual edits, repeated pause and restart, forced context suspension and closure, duration edits, mouse capture outside the waveform, keyboard endpoints, touch dragging without page scroll, preview rotation after seeking, cancellation and repeated export.
+- All downloads contained H.264 at 30 fps and 48 kHz AAC starting at zero. The test checked the decoded first frame against the preview, the marker path around the offset spindle on every frame, channel tones and audio onset. The marker started at 0.250104 s in each file for a 0.250 s target with the selection starting at 1.125 s.
+
+| Format | Dimensions | Frames | Video | Audio |
+| --- | --- | --- | --- | --- |
+| Portrait | 1080 × 1350 | 150 | 5 s | Stereo 5 s |
+| Square | 1080 × 1080 | 150 | 5 s | Stereo 5 s |
+| Reels and Stories | 1080 × 1920 | 39 | 1.300 s | Mono 1.275 s |
+
+### Phase 1.1 iPhone retest
+
+1. Open the updated Pages site in Safari. Confirm the format menu appears. Import a test image and WAV and set a nonzero start.
+2. While playing and again while paused, edit Speed with both slider and keyboard. Toggle direction and loop, change scale, adjust the spindle and switch formats. Listen for interruptions, check the clock and repeat Play and Pause. Change duration above and below the playhead. After an interruption, check that Play resumes.
+3. Tap and drag the waveform while paused and playing, including outside both edges. Check the timestamp, orientation, audio offset, page scroll and end stop.
+4. Export all three formats. Compare framing, spindle, sound and timing with the preview. Use the FFprobe commands below to confirm dimensions and tracks. Record the browser and iOS versions if a problem recurs.
+
+## Phase 1 verification
 
 ## Results
 

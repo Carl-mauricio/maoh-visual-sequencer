@@ -207,7 +207,6 @@ function App() {
         <Stage
           art={art.image}
           {...{ settings, rpm, time, change, pivot }}
-          resetPlayback={reset}
           finish={() => setPivot(false)}
         >
           <div className="transport">
@@ -315,7 +314,6 @@ function App() {
               <button
                 className="reset"
                 onClick={() => {
-                  reset()
                   setPivot(false)
                   change({ size: 90, x: 50, y: 50, pivotX: 50, pivotY: 50 })
                 }}
@@ -336,7 +334,6 @@ function App() {
                 className="secondary"
                 aria-pressed={pivot}
                 onClick={() => {
-                  reset()
                   if (!pivot) document.querySelector('.monitor')?.scrollIntoView({ block: 'nearest' })
                   setPivot(!pivot)
                 }}
@@ -358,11 +355,11 @@ function App() {
         </aside>
         <Trim
           buffer={audio.buffer}
-          {...{ cut, time }}
+          {...{ cut, time, seek, playing }}
           error={problem}
           update={(s) => {
             if (s.start !== cut.start || s.duration !== cut.duration) {
-              reset()
+              playback.reselect(s)
               trim(s)
             }
           }}
@@ -404,7 +401,8 @@ function App() {
           </h3>
           <p>
             Drag the artwork in the preview. Choose Rotation center and tap the spindle hole, then Done. Set
-            Start and Duration in seconds. Seamless Loop adjusts only the rotation speed, never the sound.
+            Start and Duration in seconds. Tap or drag the waveform to seek. Choose the aspect ratio
+            above the preview. Seamless Loop adjusts only the rotation speed, never the sound.
           </p>
           <h3>
             <ShieldCheck />

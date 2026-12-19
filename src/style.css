@@ -209,10 +209,28 @@ aside,
 }
 .format {
   left: 16px;
+  min-height: 40px;
   padding: 8px 11px;
   gap: 10px;
   font-size: 12px;
   line-height: 1;
+}
+.format select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.format:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.format svg {
+  width: 14px;
+  margin-left: -5px;
 }
 .format b {
   font-weight: 550;
@@ -233,8 +251,8 @@ aside,
   position: absolute;
   inset: 0;
   margin: auto;
-  width: min(calc(100cqw - 28px), calc(80cqh - 32px));
-  aspect-ratio: 4/5;
+  width: min(calc(100cqw - 28px), calc((100cqh - 40px) * var(--ratio)));
+  aspect-ratio: var(--ratio);
   box-shadow: 0 0 0 1px #34362e;
   background: #000;
 }
@@ -654,7 +672,15 @@ small {
   background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 8' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0V8M20 5V8M40 5V8M60 5V8M80 5V8' stroke='%23737768'/%3E%3C/svg%3E")
     repeat-x 0 100% / 10% 100%;
 }
+.levels:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .levels {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
   height: clamp(58px, 8.5vh, 110px);
   background: #303729;
   border: 1px solid #505843;
@@ -841,7 +867,7 @@ progress {
     display: none;
   }
   .frame {
-    width: min(calc(100cqw - 145px), calc(80cqh - 32px));
+    width: min(calc(100cqw - 145px), calc((100cqh - 40px) * var(--ratio)));
   }
   .sound span {
     display: none;
@@ -955,7 +981,7 @@ progress {
     padding: 9px 7px;
   }
   .frame {
-    width: min(calc(100cqw - 80px), calc(80cqh - 20px));
+    width: min(calc(100cqw - 80px), calc((100cqh - 25px) * var(--ratio)));
   }
   .transport {
     height: 56px;
@@ -1130,7 +1156,7 @@ progress {
     max-width: 24vw;
   }
   .frame {
-    width: min(calc(100cqw - 28px), calc(80cqh - 20px));
+    width: min(calc(100cqw - 28px), calc((100cqh - 25px) * var(--ratio)));
   }
   .stage > .icon,
   .format {
@@ -1166,7 +1192,7 @@ progress {
     min-height: calc(100svh - 136px);
   }
   .frame {
-    width: min(calc(100cqw - 120px), calc(80cqh - 16px));
+    width: min(calc(100cqw - 120px), calc((100cqh - 20px) * var(--ratio)));
   }
 }
 @media (max-width: 900px) {

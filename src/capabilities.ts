@@ -1,10 +1,11 @@
-import { FPS, HEIGHT, WIDTH } from './composition.ts'
+import { FPS, heights, WIDTH, type Format } from './composition.ts'
 
 export const videoBitrate = 14_000_000
 export const sampleRate = 48000
 let registered = false
 
-export async function detect(channels: number) {
+export async function detect(channels: number, format: Format) {
+  const height = heights[format]
   if (!window.isSecureContext) throw Error('Export needs HTTPS or localhost. Editing is still available.')
   if (!window.VideoEncoder || !window.VideoFrame)
     throw Error('WebCodecs video encoding is unavailable. Try a current Safari or Chrome on HTTPS.')
@@ -13,7 +14,7 @@ export async function detect(channels: number) {
     const support = await VideoEncoder.isConfigSupported({
       codec,
       width: WIDTH,
-      height: HEIGHT,
+      height,
       bitrate: videoBitrate,
       framerate: FPS,
       latencyMode: 'quality',
@@ -25,7 +26,7 @@ export async function detect(channels: number) {
     }
   }
   if (!avc)
-    throw Error('No H.264 encoder supports 1080 × 1350 at 30 fps here. Try another device or browser.')
+    throw Error(`No H.264 encoder supports ${WIDTH} × ${height} at ${FPS} fps here. Try another device or browser.`)
   const rates = channels === 1 ? [160000, 128000] : [320000, 256000, 192000, 128000]
   if (!registered && window.AudioEncoder && window.AudioData) {
     for (const bitrate of rates) {

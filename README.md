@@ -1,6 +1,6 @@
 # MAŌH Visual Sequencer
 
-Phase 1 turns a single label image and a WAV excerpt into a local 1080 × 1350, 30 fps H.264/AAC MP4. Try the included Strata artwork and generated audio, or load your own. The editor runs in the browser. The static server serves code, fonts and demo assets only.
+Phase 1.1 turns a single label image and a WAV excerpt into a local 30 fps H.264/AAC MP4. Choose 4:5 (default, 1080 × 1350), 1:1 (1080 × 1080) or 9:16 (1080 × 1920) at the top left of the preview. Try the included Strata artwork and generated audio, or load your own. The editor runs in the browser. The static server serves code, fonts and demo assets only.
 
 **Session only.** Download the video before closing the export dialog. Reloading clears all edits. No sign-in, processing service, analytics or media uploads. The app reads originals without writing back to them.
 
@@ -26,7 +26,7 @@ The build type-checks, writes the static application to `dist/` with relative UR
 ## Make a clip
 
 1. Tap the image row to choose a PNG or JPEG and the audio row to choose a mono or stereo PCM WAV. On desktop you can drop either or both together. A transparent PNG preserves a circular outline. A rectangular source stays rectangular.
-2. Enter **Start** and **Duration** in seconds, up to three decimals. The level display shows the selected excerpt in source time. The transport and exported clip start at zero. If the selection exceeds the source, shorten it, move it earlier or choose **Use full WAV**.
+2. Enter **Start** and **Duration** in seconds, up to three decimals. The waveform shows the selected excerpt in source time. Tap or drag to seek. Playback resumes on release if it was active. With the waveform focused, arrows move 0.1 seconds, Shift plus arrows moves one second and Home or End jumps to a boundary. The transport and exported clip start at zero. If the selection exceeds the source, shorten it, move it earlier or choose **Use full WAV**.
 3. Drag the artwork on the preview and adjust **Scale**. **Center** recenters the image. Choose **Rotation center**, tap or drag the crosshair to the spindle, then **Done**. X and Y give the pivot as percentages of the original image. **Reset** restores the initial placement, scale and pivot.
 4. Choose direction and speed. **Seamless Loop** sets the nearest positive whole number of turns over the encoded video. Try 10 RPM for 25 seconds to see four turns at 9.6 RPM. Switching it off restores the requested speed. Playback stops at the end. Mute affects preview only.
 5. Press **Export**, review the selected settings, then **Export MP4**. Keep the tab visible and the screen awake. Use **Download MP4** when ready. Cancelling discards the current render.
@@ -45,7 +45,7 @@ npm run build
 npm run preview -- --host 0.0.0.0 --port 3000 --strictPort
 ```
 
-If Vite rejects the preview host, set `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` to the exact preview hostname without the scheme or path before starting. Never use a wildcard. This project has no public deployment. Cloud localhost and the Cloud machine's LAN IP cannot be opened directly from an iPhone.
+If Vite rejects the preview host, set `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` to the exact preview hostname without the scheme or path before starting. Never use a wildcard. Cloud localhost and the Cloud machine's LAN IP cannot be opened directly from an iPhone.
 
 ### Private HTTPS from a Mac
 
@@ -97,10 +97,8 @@ npm run test:browser
 
 The test serves the production build on loopback under a subpath, generates temporary fixtures and independently decodes the downloads. No personal media is needed.
 
-## Deployment proposal, pending approval
+## Deployment
 
-Cloudflare Pages is a candidate for a free static build from a private GitHub repository. Hosting the app can expose the built site to the public even if the repository stays private. Decide on access restrictions before enabling it. No workflow or hosting account has been activated.
-
-After approval, connect only this repository in Workers & Pages, create a Pages project with Git integration, choose the approved production branch, set Node 24, use `npm run build` and output directory `dist`. Configure preview protection before sharing. Check the HTTPS URL with generated data and the device checklist. Other static hosts can serve the same directory at a path ending in a slash.
+The existing [Cloudflare Pages site](https://maoh-visual-sequencer.pages.dev) follows `codex/phase-1-functional-core`. A push to that branch can publish a new build. Check the aspect ratio selector to identify Phase 1.1 and follow the [device retest](VERIFICATION.md#phase-11-iphone-retest).
 
 See [PROJECT_SPEC.md](PROJECT_SPEC.md), [ROADMAP.md](ROADMAP.md) and [AGENTS.md](AGENTS.md).

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Download, X, ArrowUpFromLine } from 'lucide-react'
 import { detect, type Capabilities } from './capabilities.ts'
-import { clock, timing, type Composition, type Selection } from './composition.ts'
+import { clock, heights, WIDTH, FPS, timing, type Composition, type Selection } from './composition.ts'
 import { IconButton } from './Controls.tsx'
 import type { AudioTrack } from './media.ts'
 
@@ -55,11 +55,11 @@ export function ExportDialog({ art, audio, cut, settings, close }: Props) {
   const { frames, duration, rpm } = timing(cut.duration, settings)
   const name = '01_MAOH_' + audio.name.replace(/\.wav$/i, '').replace(/[^\p{L}\p{N}_-]/gu, '_') + '.mp4'
   useEffect(() => {
-    detect(audio.buffer.numberOfChannels)
+    detect(audio.buffer.numberOfChannels, settings.format)
       .then(setCaps)
       .catch((e) => setError(e.message))
     return () => controller.current?.abort()
-  }, [audio])
+  }, [audio, settings.format])
   useEffect(
     () => () => {
       if (url) URL.revokeObjectURL(url)
@@ -90,7 +90,7 @@ export function ExportDialog({ art, audio, cut, settings, close }: Props) {
     <Modal title={url ? 'Video ready' : 'Export video'} close={close}>
       <dl>
         <dt>MP4 · H.264</dt>
-        <dd>1080 × 1350 · 30 fps</dd>
+        <dd>{WIDTH} × {heights[settings.format]} · {FPS} fps</dd>
         <dt>Video</dt>
         <dd>
           {clock(duration)} · {frames} frames
